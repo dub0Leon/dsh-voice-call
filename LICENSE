@@ -1,0 +1,49 @@
+# Freeware License（免费闭源软件许可协议）
+
+**版本**：1.0  
+**生效日期**：2026-12-26  
+**版权人**：dub0Leon  
+**适用软件**：DSH 语音通话插件 `@local/dsh-voice-call` v0.2.0 及其原始分发包、安装包与随附文档（合称“本软件”）。  
+**官方项目地址**：https://github.com/dub0Leon/dsh-voice-call
+
+本软件是**免费但非开源**的软件（Freeware / closed-source）。版权人仅以原始安装包/分发包的形式提供本软件，不公开其源代码。请在使用前完整阅读本协议；下载、安装、使用、分享或推荐本软件，即表示你已阅读、理解并同意受本协议约束。
+
+## 一、许可授予（你可以）
+
+1. **免费下载、安装和使用**本软件（包括个人设备与工作设备）。
+2. **个人和企业均可免费使用**本软件于日常工作中（包括企业内部业务用途、内部项目与日常办公）。
+3. **分享与推荐**：你可以分享本软件的**原版安装包**、转载本项目的**官方下载链接**，或将本软件推荐给其他用户。
+
+## 二、许可限制（未经版权人事先书面授权，你不得）
+
+1. **不得修改后重新发布**：不得对本软件进行修改、改编、翻译、制作衍生作品后重新发布、分发或对外提供（包括以修改版冒充其他作品）。
+2. **不得冒充原创**：不得冒充本软件的原创作者，不得移除、篡改或隐藏本软件中的版权声明、许可协议或官方来源标识。
+3. **不得收费转售或商业打包**：不得收费转售、出租、有偿许可、付费分发本软件；不得将本软件（全部或部分）打包进其他商业产品、付费服务或商业解决方案中对外销售或变相收费。
+4. **禁止反编译、逆向工程及提取专有源代码**：在适用法律允许的最大范围内，不得对本软件进行反编译、反汇编、逆向工程、试图提取或获取其专有源代码、未公开算法或实现细节（法律强制允许且不可排除的例外除外）。
+5. **不得违法使用**：不得利用本软件从事违法违规活动，或违反 DSH 平台及适用法律法规的行为。
+
+## 三、闭源与知识产权
+
+本软件的著作权及全部知识产权归版权人所有。本协议仅授予你上述明确列出的使用许可，未授予任何源代码权利，也不构成任何开源许可证。本软件不是 OSI 认可的开源软件，不得被解释为“开源”或“源码可用”软件。
+
+## 四、原版分发
+
+分享本软件时，应使用未经修改的**原版安装包**或指向官方项目的**官方下载链接**，并保留本协议与版权声明。任何修改版本、二次打包版本或收费分发的行为均须事先获得版权人的书面授权。
+
+## 五、许可终止
+
+你违反本协议任一条款时，本协议授予你的许可自动终止。许可终止后，你应立即停止使用本软件并删除全部副本（已合法向第三方分发的原版安装包本身除外）；继续使用、传播或分发将构成侵权。
+
+## 六、免责声明与责任限制
+
+本软件按**“现状”（AS IS）**提供，不附带任何明示或默示的担保，包括但不限于适销性、特定用途适用性、不侵权、无错误或无中断运行的担保。在适用法律允许的最大范围内，版权人对因使用或无法使用本软件而产生的任何直接、间接、附带、特殊或后果性损失（包括数据丢失、业务中断、利润损失、第三方索赔等）不承担责任。你自行承担使用本软件的全部风险。
+
+## 七、其他
+
+本协议受适用法律管辖；若任何条款被认定无效或不可执行，不影响其余条款的效力。本协议未明确授予的权利均予保留。如中文正文与任何英文标题或摘要存在歧义，以中文正文为准。
+
+---
+
+**Freeware License (Closed-Source Freeware) — English summary**  
+Copyright © 2026 dub0Leon. All rights reserved.  
+You may download, install and use this software free of charge for personal and enterprise daily work; you may share the unmodified original package, repost the official download link, or recommend it to others. Without the copyright holder's prior written authorization, you may not republish modified versions, claim originality, sell or commercially package it, or (to the fullest extent permitted by law) decompile, reverse engineer or extract its proprietary source code. This is closed-source freeware, not an open-source license. Provided "AS IS" without warranties; the copyright holder is not liable for damages. The Chinese text above controls.
