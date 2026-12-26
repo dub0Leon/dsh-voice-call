@@ -1,4 +1,111 @@
-# DSH 语音通话插件 · DSH Voice Call
+﻿# DSH Voice Call · DSH 语音通话插件
+
+> **English** · **中文（向下滚动 / [跳转中文](#中文)）**
+>
+> **A voice companion for every DeepSeek Harness session — the same Homie, now on the phone.**
+> Speak naturally; it listens, answers, chats, reports real progress, and hands the actual work back to your main Agent.
+>
+> **⭐ If it feels like a real phone call, please give this project a Star! Share the official link with friends.**
+>
+> **给 DeepSeek Harness 的每个会话，配一位“同一个 Homie”的电话搭档。** 开口说，它就听懂；它陪你聊、报进度；真正要干活的事，自动交回主 Agent 去做。
+> **⭐ 如果它让你觉得“像在打电话”，欢迎给本项目点一个 Star；也欢迎把官方链接推荐给朋友。**
+
+**Version / 版本**：`v0.2.0` (2026-12-26) · **Platform**：DSH Desktop（Windows / Electron）`0.3.0-rc.5` · **License**：[Freeware License（免费闭源软件许可协议）](./LICENSE)
+
+**This repository publishes documentation and the official original package only — no source code is published.** / **本仓库只发布文档与官方原版安装包，不公开源代码。**
+
+**Official download / 官方下载**：[dsh-voice-call-0.2.0.zip](https://github.com/dub0Leon/dsh-voice-call/raw/main/dsh-voice-call-0.2.0.zip) · **Docs**：[INSTALL.md](./INSTALL.md) · [AGENT-SETUP.md](./AGENT-SETUP.md) · [VOICE-CALL-GUIDE.md](./VOICE-CALL-GUIDE.md)
+
+---
+
+## English
+
+### What is DSH Voice Call?
+
+**DSH Voice Call** is a free (closed-source freeware) desktop plugin for **DeepSeek Harness (DSH)** that turns any DSH conversation into a natural, hands-free voice call. Click **Voice Call** under the input box and a compact **230×65 px capsule** appears; your call companion **greets you first**. Then just talk.
+
+It is not a robotic speech-to-text front end. It turns your main session into **a Homie on the phone**:
+
+- **The same persona as your session** — the call companion inherits your main session's effective persona (name, identity, role, tone, custom rules), so it feels like the same person speaking from the phone side — not a stranger or a generic support agent. The companion stays strictly **tool-free** and speaks only.
+- **The ears and voice of the main Agent** — it listens, understands context, references, implications and imperfect speech recognition; it does not execute tools and never invents progress. When you ask for real work in plain speech ("make that report shorter", "optimize this", "do A first, then B"), you don't need to address the engineer or repeat yourself: the companion says a short, natural, context-aware line ("On it — I'll get that shortened, one sec.") and hands **your original words** to the main Agent. You just listen for the result.
+- **Safe by design for your real tasks** — interrupting, pressing Esc, voice barge-in or hanging up only stops playback; **the main task keeps running**. Stopping the task requires the dedicated **Terminate Task** button, an inline second confirmation showing the target, and a Host check of the live call and the real task ID. Stale or repeated requests can never cancel a new task.
+
+### Who is it for? / Use cases
+
+| Scenario | How it helps |
+|---|---|
+| **Coding & refactoring** | Hands on the keyboard, eyes on the code: "shorten this function", "fix that error first, not the UI", "why is the test failing?" The companion acknowledges naturally and forwards your words to the main Agent; the result is spoken back to you. |
+| **Long-form writing / reports / plans** | While a long task runs: "make it more formal", "cut it to three paragraphs", "delete the last section". Interject anytime or ask for progress. |
+| **Research / information / market checks** | Ask "How's it going?" or "What are you working on?" Progress answers come from a live Host snapshot of the real task, never guessed. |
+| **Hands-busy moments** | Cooking, commuting, running experiments, looking after kids — no need to free your hands or stare at a screen. |
+| **Companionship / eyes-free** | Tired? Chat casually: it picks up on your mood, shares joy, empathizes when you're drained. For accessibility, the capsule is tiny and the expanded panel shows only the transcript plus a live mic-level meter. |
+| **Bilingual / learning English** | The UI is Chinese by default but the companion follows your language: speak English and it answers in natural, idiomatic English (no stiff translationese); ASR auto-detects Chinese/English and more. |
+| **Enterprise daily work** | Free for personal and enterprise daily use (internal projects, daily office work) under the Freeware License — no change to your existing DSH workflow. |
+| **Checking real progress** | "How far along?" "Almost done?" The companion answers with elapsed time and what the task is actually doing right now, read live by the Host. |
+
+### Highlights
+
+- **Proactive greeting** when you open a call: natural Chinese by default, following your DSH UI/system language or your usage habits; English UI gets an English greeting. It never interrupts you if you start speaking first.
+- **Natural, brief, emotional speech**: one or two short sentences whenever possible; light particles and empathy; no customer-service or broadcast tone; varied openers (not always starting with "um"); optional 0.85–1.5× playback speed.
+- **Bilingual**: replies follow what you actually say; the Host recognises English progress/pause/continue/stop/negation/ack/questions; ASR uses `language=auto` (SenseVoice local supports auto/zh/en/yue/ja/ko).
+- **ASR tolerance & context understanding**: homophones, fragments, repetitions, filler words and missing punctuation are interpreted by likely intent; references like "it / that / the thing from before / continue" are resolved using the call brief, the conversation and the current task state; if it is truly unclear, it asks one short clarifying question instead of acting.
+- **A dedicated companion session per main session**: lazily created on first call/greeting (visible in the sidebar as "通话搭档 · <session name>"), reused, isolated between sessions, no Agent Teams needed, no subagent capacity consumed, no cross-talk. Zero-tool preset; lightweight model (`deepseek-account / deepseek-flash / low`; configurable).
+- **Automatic hand-off**: the companion marks actionable requests; the Host verifies an active call and the real task ID, then forwards **your exact original words** to the main Agent (live steer if running; queue if idle/paused). A natural language-matched acknowledgement is spoken first; the model's paraphrase/confirmation is never sent as an instruction to the main Agent.
+- **Task-state safety**: voice/typed interrupts and barge-in only stop local playback; Esc, interrupt button, hang-up, HTTP disconnect and SSE loss **never cancel a main task**. The separate **Terminate Task** button fetches `/task-state`, shows the target, asks for inline double confirmation and sends a single `/cancel {sessionId, taskId}`; the Host re-checks active SSE, real current turn and task ID. Old/wrong/repeated task IDs are rejected and never affect a new task.
+- **Compact UI**: 230×65 px capsule with session title, timer, mic (slash icon when muted — no text), hamburger, arch-handset hang-up. The hamburger expands **only the conversation transcript plus a live 20-bar microphone input meter**; all settings live in the gear joined to the right of the **Voice Call** button (speed, barge-in toggle, pickup-mode toggles, interrupt/finish, Terminate Task, latency stats, text test input). The dock only shows `[Voice Call | ⚙ Call settings]`.
+- **Pickup modes as independent toggles**: Headset / Speaker can both be on or both off; clear ✓ highlight; both on = conservative speaker threshold, both off = default headset. Mute state is shown only by the mic slash icon.
+- **Quiet during calls**: while a call/ring is active, non-call audio inside the **DSH window** (e.g. the balance whale widget's "ding-dong") is muted by a JS audio guard; system, other apps, other windows/devices are untouched; restored on hang-up. This plugin's own voice is whitelisted.
+- **Real progress, not guesses**: progress answers are grounded in the Host's live snapshot (elapsed time, current tool/latest text/queue). It never invents execution or progress.
+- **Privacy**: metrics by default contain no conversation text (lengths/hashes/latencies/errors only); `companions.json` stores only main↔companion mapping; everything is local and paths are configurable.
+- **Built on DSH native capabilities**: TTS via DSH `textToSpeech` (DeepSeek provider: `stella` female default / `tide` male; 24 kHz PCM); ASR via DSH `speechToText` (e.g. local SenseVoice); whole-sentence buffering to avoid audio glitches, 180 ms natural inter-sentence pauses.
+
+### Requirements & Quick start (about 3 minutes)
+
+**You need**: DSH Desktop (Windows; developed and verified on `0.3.0-rc.5`), with **TTS (Read aloud / text-to-speech)** and **ASR (speech-to-text / voice input)** already enabled in DSH. This plugin ships no models/keys and has no extra npm dependencies; Agent Teams is not required.
+
+1. **Download** the official package: [dsh-voice-call-0.2.0.zip](https://github.com/dub0Leon/dsh-voice-call/raw/main/dsh-voice-call-0.2.0.zip).
+2. **Extract** to `D:\DSH-XI\voice-call\` (recommended; default data paths live there — if you use another directory, edit `cordis.patch.yml` and the `metricsFile` / `settingsFile` / `companionsFile` config as described in the docs).
+3. **Install & enable** in DSH's plugin manager with the extracted directory as the local bundle target (`plugin_manager install_bundle`; it cannot install a zip directly). Confirm `enabled: true` / `application: applied`, then refresh or restart DSH as prompted. **Never reload the Host while a call is active.**
+4. **(Recommended) install the skill**: copy `skill\voice-call-ops\` into `%USERPROFILE%\.dsh\skills\voice-call-ops\`. New sessions will automatically discover it and read the deployment/persona guides.
+5. **Start a call**: open any session → click **Voice Call** below the input box → allow the microphone → the small capsule appears and your companion greets you first (Chinese by default, English for English UI) → just talk.
+6. Need speed, pickup mode or task termination? Click the **⚙ Call settings** gear joined to the right of the Voice Call button.
+
+**Full documentation (currently in Chinese, with clear step-by-step instructions):** [INSTALL.md](./INSTALL.md) for the shortest install; [AGENT-SETUP.md](./AGENT-SETUP.md) for new-device/new-session onboarding, **how the companion Agent is auto-created and configured**, persona inheritance, model/language settings, troubleshooting; [VOICE-CALL-GUIDE.md](./VOICE-CALL-GUIDE.md) for complete semantics, endpoints and limits. The package also contains `docs/` (design, detail, future roadmap) and the `voice-call-ops` skill for new sessions.
+
+### License — Freeware License (closed-source freeware)
+
+[Freeware License（免费闭源软件许可协议）](./LICENSE) v1.0, copyright © 2026 dub0Leon.
+
+- ✅ **Free** to download, install and use.
+- ✅ **Personal and enterprise** use in daily work is permitted.
+- ✅ You may **share the unmodified original package**, repost the **official download link**, or recommend it to others.
+- ❌ Without prior written authorization you may **not** republish modified versions, claim originality, **resell for a fee**, or **bundle it into other commercial products**.
+- ❌ To the fullest extent permitted by law, **decompiling, reverse engineering and extracting proprietary source code are prohibited**.
+- This is **not** an open-source license. This repository contains documentation and the official package only; **no source code is published**. Provided "AS IS", without warranty; the copyright holder is not liable for damages. The Chinese text of the license controls.
+
+### Known limitations
+
+- DSH Desktop (Windows / Electron) plugin; no separate OS-level window (in-app overlay only). Internal DSH APIs are verified on `0.3.0-rc.5`; other DSH versions may not work.
+- Current DeepSeek TTS exposes only text + voice (`stella` / `tide`): no emotion, SSML or rate parameter; emotional delivery comes from wording, punctuation and pauses. Playback speed 0.85–1.5× is handled by the client.
+- DSH has no native pause: "pause" is a resumable pause (cancel the current turn + paused flag; "continue" starts a new turn with a continue prompt).
+- Persona inheritance covers the main session's `persona-prefix` + `persona-suffix`; AGENTS.md, tools, other system sections and history are intentionally not inherited (tool-free + privacy).
+- Standalone browser popup has no in-window settings entry (the Electron main path uses the dock gear joined to Voice Call).
+- The companion's own session history grows with use; brief/paused/pending caches are in memory. Deeper memory, semantic-first intent routing and streaming first-sentence TTS are on the roadmap (`docs/P1-Step4-评审吸收与改动方案.md`).
+- A personal free project provided "as is"; please back up important data and verify critical results.
+
+### ⭐ Star · Feedback · Share
+
+- **Star this repo** ⭐ — it is the biggest encouragement and helps more DSH users discover the "conversation as a phone call" experiment.
+- **Issues / ideas** are welcome in English or Chinese: [Issues](https://github.com/dub0Leon/dsh-voice-call/issues) (do not paste private conversations, keys or tokens).
+- **Share** the official link or the unmodified original package with friends (keep the official source and license notice).
+- **License reminder**: [Freeware License（免费闭源软件许可协议）](./LICENSE) — free to use; share only the unmodified original package/official link; no unauthorised modified republication, resale or commercial bundling; no reverse engineering. Docs + official package only; no source code is published.
+
+> **Let every DSH session pick up the phone. ⭐ Star it and help more people hear it.**
+> **让每个 DSH 会话，都能随时接起电话。⭐ Star 一下，让更多人听见它。**
+
+---
+
+## 中文
 
 > **给 DeepSeek Harness 的每个会话，配一位“同一个 Homie”的电话搭档。**
 > 开口说，它就听懂；它替你听写、陪聊、报进度；真正要干活的事，自动交回主 Agent 去做。
@@ -163,3 +270,4 @@
 - 开发机回归：Host 128 项；Client 断言 split 111 / engine 335 / mic 72 / rate 56 / render 327 / barge 318 全过（测试脚本不在发布包中）。
 
 </details>
+
