@@ -2,9 +2,59 @@
 
 本文件记录 DSH Voice Call（DSH 语音通话插件）对外发布的版本变更。
 
+## v0.3.3 — 2026-12-27
+
+> 当前版本。安装包：`dsh-voice-call-0.3.3.zip`（624,724 字节）。
+> SHA256：`add3dadfc90af7f934d467475df30b094d01f77f3db82218d2517544ca7409bf`（同仓库 `dsh-voice-call-0.3.3.zip.sha256`）。
+
+这一版解决真机反馈：**AI 说话时只要在操作其他设备/界面/软件，它就很容易停播**。同时保持“边做别的事边和 AI 说话”的核心体验：默认前后台一致，切换程序不停播、不关闭开口打断。
+
+### 1. 前后台能力一致 + 可选专注模式
+- **默认行为**：切换程序、窗口失焦、后台运行时，通话播报继续，开口打断继续可用，不改变 VAD/guard，不 duck。没有新增任何失焦暂停/停播逻辑。
+- **专注模式（可选，默认关）**：在「⚙ 通话设置」里手动打开后，窗口不在前台时（`document.hasFocus() === false`）忽略语音打断候选——不停播、不 duck、不 ack，播报继续；回到该窗口后恢复可打断。只作为主动选择的模式，默认关闭，避免边工作边通话时能力退步。设置项与「允许开口打断」一起保存在本机 `callPrefs`（损坏/缺失回退为关）；每个独立/浮动通话窗口按各自窗口焦点判断。
+
+### 2. 两阶段开口打断（替换纯音量确认）
+旧版（v0.3.2）：音量超过阈值并持续 4–5 个 50ms 帧就立即停播。真机记录里 20:30–20:47 的 27 次打断全部来自 `voice`，多次打断后收到的只是 42–103ms 的短声、识别为空；有 167 字（20:47:48）、168 字（20:32:40）的回复被 0.1ms 停掉，绝大部分没播出来。键盘/鼠标/点击/设备碰撞/其他程序声音很容易触发。
+
+v0.3.3 改为两阶段：
+- **阶段一 · 音量只启动候选**：麦克风音量超过阈值时，只启动候选录音并保留**前置音频（pre-roll）**，进入候选状态；**绝不停播、不结束轮次、不播承接、不写 barge/interrupted 指标**。在真实播放期间新增独立的 duck 增益，把播报音量在约 40ms 内平滑降到 **45%**（只在候选期间；思考阶段尚未出声时不 duck）。
+- **阶段二 · 人声证据才确认**：对候选逐帧做轻量人声判断——在浏览器回声抑制后的麦克风信号上计算过零率（ZCR）与 70–400Hz 音高周期性（归一化自相关）：`voiced = 过零率 ≤ 0.32 且 周期性 ≥ 0.28`。耳机模式需连续 **5** 个 voiced 帧且候选 ≥ **250ms**；外放模式需连续 **6** 个 voiced 帧且候选 ≥ **280ms**；并要求 voiced 帧占候选帧数 ≥ 50%。满足才确认真实插话，随后沿用同一份候选录音（含前置开头，不重新开始录音）走原有打断流程（旧轮标记被打断、播打断承接等，v0.3.2 行为不变）。思考阶段（尚未出声）的插话探测也同样需要人声证据。
+- **短促噪声不取消轮次**：连续 2 帧低于阈值、或连续 3 帧非人声、或候选超过 **1400ms** 仍未确认 → 判定为噪声/不确定：丢弃候选录音、清空证据、把音量在约 80ms 内恢复到 100%，**同一轮从同一播放位置继续播**（不重播、不重启、不丢句），并进入 **400ms** 冷却避免持续噪声反复触发。期间不结束轮次、不写打断/中断指标、不播承接、不 `/cancel`。
+- **明确保留**：开口打断不会自动关闭；思考阶段插话没听清时旧回复不续播；问候/错误提示/控制回执等固定本地提示在音频起播前不被语音打断；打断承接的防循环/轮换/冷却不变。
+- **取舍与边界**：真实说话确认比 v0.3.2 约慢 **0.1–0.2 秒**（人声证据换掉误打断）；点击、敲键、碰撞、白噪等短促/非周期噪声不再确认。但麦克风只能判断音量与音高周期性，**不能识别是谁在说**——其他程序/设备正在播放的持续人声、音乐或稳定谐波仍可能通过证据而被当成插话；这类场景可以打开专注模式或关闭「允许开口打断」。外放自听余量、耳机/外放真实阈值、duck 听感还需真机复核。
+
+### 3. 取消 Esc 功能
+- 移除通话 UI 的全局 Esc 打断与设置面板 Esc 关闭监听；**Esc 不再影响通话任何状态**（包括打断、关闭设置、挂断等）。
+- UI「打断 (Esc)」改为「打断」（英文 `Interrupt`），按钮仍可打断；挂断、说完了、终止任务按钮不变。`interrupt('key')` 仅作为内部/测试 API 保留，UI 不再调用。
+- 其他软件里的 Esc 本来就不会传给 DSH，不影响通话。
+
+### 4. 回归与测试
+- Host 未改：`index.js` 474,104 字节 / 9,155 行 / MD5 `B1C36C47C748C21941F913CD070D3C6A`；host-test **181 passed**。
+- Client：`client.js` 476,810 字节 / 7,254 行 / MD5 `F92A9923F2C1344F310EF07ABDCD6A93`；六套 **split 120 / engine 759 / mic 80 / rate 56 / render 509 / barge 551** 全过（合计 2075 条断言，0 失败）。
+- 新增测试覆盖：人声证据纯函数（周期波/噪声/点击/静音）、短促噪声不打断且 duck 恢复、持续人声确认并复用候选录音（保留开头）、不确定候选先降音量再恢复同一播报、耳机与外放参数、思考阶段证据门控、专注模式默认关/开启与持久化、按 Esc 不打断但按钮仍可打断。
+- 保留 v0.3.2 的全部能力与安全断言（先听后办、完整任务转交、授权门禁、文字/语音逐句同步、只显示已播出字幕、VAD 0.8/1.0 秒、首句修复、TTS 预热、回铃/铃声、audioGuard 等）。
+
+### 已知限制（v0.3.3）
+- 声学边界：开口打断依赖麦克风的音量+周期性，无法区分说话人；其他程序/设备的持续人声、音乐、稳定谐波可能误打断（请用专注模式或关闭开口打断）；外放自听/回声抑制强度、真实阈值与 duck 听感需真机验证。
+- 噪声否决后的 400ms 冷却内，紧随噪声的很短真话可能漏掉；持续说话超过冷却后可正常确认。
+- duck 也作用于候选期间正在播放的本地 TTS 提示（仅短暂降音量，不停播/不重播；回铃与来电铃声不受影响）。
+- float/popup 通话窗口里的通用按键监听仅用于恢复被挂起的音频上下文，按 Esc 只解锁音频，不会打断/关闭任何状态。
+- 既有 P2 保留（完整不阻断清单见仓库更新日志与 QA 报告）：极少数提交超时但后台已接收的提示不一致、个别失败提示语境、无 savedTaskOffer 按钮、confirmTerminate 撞承接、VAD speechStart 等。
+
+### 校验值
+- 安装包：`dsh-voice-call-0.3.3.zip` — 624,724 字节；SHA256 `add3dadfc90af7f934d467475df30b094d01f77f3db82218d2517544ca7409bf`。
+- 包内代码：`index.js` 474,104 字节 / MD5 `B1C36C47C748C21941F913CD070D3C6A`；`client.js` 476,810 字节 / MD5 `F92A9923F2C1344F310EF07ABDCD6A93`；`package.json` version `0.3.3`。
+
+### English summary — v0.3.3
+- **Two-stage barge-in**: loudness only starts a candidate capture (pre-roll kept). The reply is interrupted only after lightweight voice evidence (zero-crossing rate + 70–400 Hz periodicity on the echo-cancelled mic signal) confirms real speech for ~250–280 ms (5 frames headset / 6 frames speaker). Short clicks, typing, taps and white noise no longer cancel a round.
+- **Duck & resume the same playback**: while a candidate is uncertain, playback is lowered to 45%; rejected candidates restore the volume and the same reply continues from the same position — no replay, no restart, no lost sentence. Rejection cooldown is 400 ms; candidate timeout 1400 ms.
+- **Foreground/background consistency**: switching apps or losing focus does not pause playback or disable barge-in. An optional **Focus mode** (off by default) suppresses voice barge-in only while another window is focused.
+- **Esc retired**: Escape no longer interrupts a call or closes settings; use the Interrupt button / hang-up / Terminate Task. `interrupt('key')` remains an internal API only.
+- **Residual limits**: the mic cannot identify the speaker; sustained speech, music or harmonic tones from other apps/devices may still pass the evidence gate (use Focus mode or disable barge-in). Confirm latency is ~0.1–0.2 s longer than v0.3.2. Headset/speaker thresholds, echo path and duck loudness need real-device validation.
+- Package `dsh-voice-call-0.3.3.zip` (624,724 bytes), SHA256 `add3dadfc90af7f934d467475df30b094d01f77f3db82218d2517544ca7409bf`; Host unchanged; Client six suites 120 / 759 / 80 / 56 / 509 / 551 all pass.
 ## v0.3.2 — 2026-12-27
 
-> 当前版本。安装包：`dsh-voice-call-0.3.2.zip`（580,770 字节）。
+> 历史版本（v0.3.2）。安装包：`dsh-voice-call-0.3.2.zip`（580,770 字节）。
 > SHA256：`a9c2a560d0cda0c8a63e0c5197251014fd7a472c828e3360e302b567fb3bc5cd`（同仓库 `dsh-voice-call-0.3.2.zip.sha256`）。
 
 这一版的核心目标：**让通话搭档真的先听你说完，再把完整的事交给主 Agent；说话自然、不抢话、不空播。** 同时修了开口打断、缺字、只出字不出声等实测问题。
