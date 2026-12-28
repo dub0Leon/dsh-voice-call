@@ -14,7 +14,7 @@
 
 **This repository publishes documentation and the official original package only — no source code is published.** / **本仓库只发布文档与官方原版安装包，不公开源代码。**
 
-**Official download / 官方下载**：[dsh-voice-call-0.3.4.zip](https://github.com/dub0Leon/dsh-voice-call/raw/main/dsh-voice-call-0.3.4.zip) · **SHA256**：[dsh-voice-call-0.3.4.zip.sha256](./dsh-voice-call-0.3.4.zip.sha256) · **Docs**：[INSTALL.md](./INSTALL.md) · [AGENT-SETUP.md](./AGENT-SETUP.md) · [VOICE-CALL-GUIDE.md](./VOICE-CALL-GUIDE.md) · **Changelog**：[CHANGELOG.md](./CHANGELOG.md)
+**Official download / 官方下载**：[dsh-voice-call-0.3.4.zip](https://github.com/dub0Leon/dsh-voice-call/raw/main/dsh-voice-call-0.3.4.zip) · **SHA256**：[dsh-voice-call-0.3.4.zip.sha256](./dsh-voice-call-0.3.4.zip.sha256) · **Demo video / 演示视频**：[DSH-Voice-Call-BLOOM-V2-15s.mp4](https://github.com/dub0Leon/dsh-voice-call/releases/download/v0.3.4/DSH-Voice-Call-BLOOM-V2-15s.mp4)（15 s） · **Docs**：[INSTALL.md](./INSTALL.md) · [AGENT-SETUP.md](./AGENT-SETUP.md) · [VOICE-CALL-GUIDE.md](./VOICE-CALL-GUIDE.md) · **Changelog**：[CHANGELOG.md](./CHANGELOG.md)
 
 **What's new in v0.3.4 / 本次更新**：natural task follow-up (proper-noun correction & entity confirmation, natural-language authorization, first-person persona), keyboard/mouse noise filtering during listening (silent drop, no false "didn't catch that"), brief spoken results without reading URLs, continuous local ASR preview (temporary captions only), Chinese/English-first ASR recheck when the local model outputs Japanese kana, playback recovery that never loses or repeats a reply, real-time volume-linked Liquid/I orb, 5-turn call context + 15s incomplete-speech retention — full log in **[CHANGELOG.md](./CHANGELOG.md)**. / 自然任务跟进（专有名词纠错与实体确认、自然语言授权、统一第一人称）、聆听时过滤键鼠噪声（静默丢弃，不再误报“没听清”）、结果简报不念链接、本地增量识别预览（仅临时字幕）、本地模型出现日语假名时的中英优先复核、首音前误打断后的原回复恢复且只播一次、悬浮球/Liquid F 随实时语音联动、最近 5 轮与 15 秒未说完内容保留 —— 完整更新日志见 **[CHANGELOG.md](./CHANGELOG.md)**。
 
@@ -27,6 +27,8 @@
 **DSH Voice Call** is a free (closed-source freeware) desktop plugin for **DeepSeek Harness (DSH)** that turns any DSH conversation into a natural, hands-free voice call. Click **Voice Call** under the input box and a compact **230×65 px capsule** appears; your call companion **greets you first**. Then just talk.
 
 It is not a robotic speech-to-text front end. It turns your main session into **a Homie on the phone**:
+
+▶ **Watch the 15-second demo**: [DSH-Voice-Call-BLOOM-V2-15s.mp4](https://github.com/dub0Leon/dsh-voice-call/releases/download/v0.3.4/DSH-Voice-Call-BLOOM-V2-15s.mp4) *(hosted as a v0.3.4 Release asset; not included in the install package).*
 
 - **The same persona as your session** — the companion inherits your main session's effective persona (name, identity, role, tone, custom rules) and stays strictly **tool-free**: it only listens and speaks, never runs tools, never invents progress.
 - **It listens first, then acts** — pause to think, say "uh-huh" or "and then…", and it can simply keep listening. You are not forced to get a reply to every filler word.
@@ -107,6 +109,7 @@ More: [INSTALL.md](./INSTALL.md) (shortest install), [AGENT-SETUP.md](./AGENT-SE
 
 - **官方原版安装包**：[dsh-voice-call-0.3.4.zip](https://github.com/dub0Leon/dsh-voice-call/raw/main/dsh-voice-call-0.3.4.zip)（691,137 字节）
 - **SHA256**：`4b786eb34e983d932580be78cf7a9a98cbc04f974f6d43d2e589c2c2585515da`（[校验文件](./dsh-voice-call-0.3.4.zip.sha256)）
+- **演示视频**：[DSH-Voice-Call-BLOOM-V2-15s.mp4](https://github.com/dub0Leon/dsh-voice-call/releases/download/v0.3.4/DSH-Voice-Call-BLOOM-V2-15s.mp4)（15 秒，7.35 MB；放在 Release 附件里供在线观看，**不包含在安装包内**）
 - **更新日志**：[CHANGELOG.md](./CHANGELOG.md)（v0.3.4 完整改动、已知限制与校验值）
 - **安装与部署**：[INSTALL.md](./INSTALL.md) · [AGENT-SETUP.md](./AGENT-SETUP.md)（新设备/新会话完整接入）
 - **使用与运维手册**：[VOICE-CALL-GUIDE.md](./VOICE-CALL-GUIDE.md)
@@ -132,6 +135,8 @@ More: [INSTALL.md](./INSTALL.md) (shortest install), [AGENT-SETUP.md](./AGENT-SE
 DSH Voice Call 是一款给 DeepSeek Harness 桌面端用的拟真语音通话插件：在任意一个 DSH 会话里点一下「语音通话」，输入框上方就会弹出一颗小巧的语音胶囊，你的通话搭档会先开口向你问好；然后——你直接说话就行。
 
 它不是“把语音转成文字再丢给一个机器人”的冷冰冰工具。它把你的主会话变成一个电话中的 Homie：
+
+▶ **看 15 秒演示视频**：[DSH-Voice-Call-BLOOM-V2-15s.mp4](https://github.com/dub0Leon/dsh-voice-call/releases/download/v0.3.4/DSH-Voice-Call-BLOOM-V2-15s.mp4)（放在 Release 附件里供在线观看，不包含在安装包内）
 
 - **同一个 Homie，同一套人设**：通话搭档继承该会话当前生效的人设（名字、身份、角色、口吻、自定义要求），是“同一个人在电话这一侧”；严格零工具，只负责听和说。
 - **先听完，再办事**：你说半句、停顿、补充、改口，它先听着并持续整理同一份任务草稿；不会因为出现任务关键词就抢着开工。
