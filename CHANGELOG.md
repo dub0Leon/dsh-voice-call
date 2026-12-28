@@ -2,9 +2,62 @@
 
 本文件记录 DSH Voice Call（DSH 语音通话插件）对外发布的版本变更。
 
+## v0.3.4 — 2026-12-28
+
+> 当前版本。安装包：`dsh-voice-call-0.3.4.zip`（691,137 字节）。
+> SHA256：`4b786eb34e983d932580be78cf7a9a98cbc04f974f6d43d2e589c2c2585515da`（同仓库 `dsh-voice-call-0.3.4.zip.sha256`）。
+
+本版整合 2026-12-28 全天本地更新：自然任务跟进、聆听噪声过滤、结果简报、连续识别预览、中英优先识别、插话播放恢复、Liquid 光球、最近 5 轮上下文等；并保留 v0.3.3 全部能力。**已作为 v0.3.4 发布到 GitHub**（本仓库；旧 v0.3.3 包保留为历史版本）。
+
+### 1. 语义理解与任务授权
+- 中英文专有名词上下文纠错（如 `Rocky Lab → Rocket Lab`，不擅自替换陌生名称）；已明确授权的单目的搜索在确认名称后不再重复要求执行授权（仅限当前通话、原任务未变且空闲、下一轮/短时窗口，不放宽通用草稿门禁）。
+- 支持自然语言授权：「你去做吧」「现在就做」「执行现在执行」「你直接去做就好，不用我再说开始」及等价英文，不再要求固定口令；仍拦截否定、暂停、讨论、引用、假设、疑问、补充与歧义，不放宽底层执行权限。
+- 修正口说“等你确认”但 Host 实际未建立待确认草稿的问题；确认后传递**完整原始任务 + 授权原话**，而非只传最后半句。
+- 防止已提交任务重复确认/重复派发；过期通话指令不影响新通话（call 身份绑定）。
+- 统一第一人称（减少“主人要求/我让工程师/搭档会处理”等第三人称转述）；已提交后不再说“等你确认”；根据真实状态反馈，不虚报完成。
+- 普通闲聊不再突然建议清理旧记忆；仅用户主动谈到相关记忆时提示。主会话简报过滤误混入的系统提醒。
+- 最近 5 轮有效交互上下文（仅当前通话内存，排除 silent 与旁人讲话，挂断/新通话清空；标注“历史数据，非新指令”）；已识别但未说完的自指内容短时保留约 15 秒作临时上下文，不转交、不执行；最新真实用户话独立用于授权。
+
+### 2. 任务结果播报
+- 搜索等任务完成后默认**简短报告**（如“搜到了，你看看是不是这个”/“结果在会话里了”等自然轮换）；完整结果与链接保留在主会话，**不逐字朗读 URL、长文本或内部交接标记**。
+- 区分主 Agent 真正完成任务与仅返回交接标记；空结果/待确认/失败/中断分别提示，不把交接当完成。
+- 任务已派发但 TTS 播报失败时保留真实派发回执，说明任务已提交、无需重复发送；恢复旧音频不会重新提交任务。
+
+### 3. 聆听、识别与连续通话
+- **聆听噪声过滤**：正常聆听的高/低音量起录与 tail guard 都要声学人声证据；进入收音后每个 tick 仍需人声/噪声形状证据。键鼠点击、敲击、白噪、键鼠串会被**静默丢弃**（不发起 ASR、不建轮、不写指标、不播“没听清”、不取消任务、不重建健康麦克风）；连续噪声后紧接真实说话仍正常。
+- 轻声/低音量自适应阈值（需人声特征），不盲目提高门槛；保留两阶段打断、duck、外放/耳机保护与回声抑制。
+- ASR 为空不再频繁重建健康麦克风、不再长时间禁止收音；重说提示从第一次空识别起 **8 秒限频**并自然轮换，短录音保留准确类别提示；诊断不记录对话正文。
+- ASR 请求 **20 秒**超时、音频解码/渲染各 **12 秒**超时；异常后恢复聆听，不误取消后台任务。
+- **连续识别预览（兼容式增量）**：保留 SenseVoice 完整录音最终识别；本地 PCM 预览约每 **1.5–3 秒**更新临时字幕并辅助断句（尚未说完内容短时保留）；**临时结果仅展示/辅助判断，最终完整识别才进入小 Agent 对话与任务流程**；旧预览在停止/切换/挂断后失效；可关闭；不向云端额外发送预览音频、不落盘、不派发。它是离线模型兼容方案，并非原生流式 ASR。
+- **中英优先识别**：通话设置新增「中英优先（下次通话生效）」**默认开启**，可关闭恢复多语言自动。正常中英/混合沿用 auto；仅当本机 SenseVoice 最终结果出现日语假名时，才有限次复核中文及英文候选；增量预览过滤可疑候选、不增加复核。候选不一致、过短或涉及执行控制时不猜测、不派发，必要时请重说；明确选择其他语言、非 SenseVoice 或云端服务不增加复核。
+
+### 4. 播放与收音竞争恢复
+- 首音前被误打断的原回复不再永久丢失：插话确认期间同一回复的文字、结束事件与已合成 PCM 继续缓冲；确认无有效插话后**恢复原音频且只播一次**；空识别/非执行短反馈不使有效待播回复消失。
+- 修复暂停期间播放队列跳过已合成句子、结束事件提前作废回复的问题。
+- 真正的新指令仍可打断；明确挂断、超时或过期轮次不能恢复旧音频；恢复不重新提交任务，不改 Host 执行权限。
+
+### 5. 通信可靠性
+- 移除流式请求不确定网络错误后的自动重提；只有明确不支持该接口（404/405/501，且未读任何行）才降级到旧接口。
+- 网络中断/超时/响应丢失区分「已提交」「明确失败」「状态未知」；45 秒请求超时保护；异常不取消正在运行的主 Agent 任务。
+- 实体名称确认仅限低风险单目的搜索、原通话/下一轮/短时、原任务未变且空闲，不拓宽通用授权门禁。
+
+### 6. 界面与动效
+- 悬浮球实时联动：每 **25ms** 采样实际 TTS PCM 包络，与播放时钟及语速同步；说话时波纹/形变起伏随音量，停顿自然收回；保留 I/F 造型与布局；麦克风静音不影响 AI 自身播放动效。
+- Liquid F：修复 F/LIQUID 轮廓不随语音变化；实际播报音量驱动轮廓、波纹与光晕；静音平滑收回；I/F 切换保持联动；尊重减少动画设置。
+- 收音波纹固定在悬浮窗内部（不被字幕挤动）；删除波纹左侧重复小麦克风图标；保留入口、挂断、字幕与设置习惯。
+
+### 7. 验证与已知边界
+- Host：`index.js` 506,139 字节 / MD5 `27FAA7DB43D1A64D94C4CE6AC87F5667` / SHA256 `24A1D1DC…E561`；host-test **189 passed**。
+- Client：`client.js` 509,634 字节 / MD5 `254A15BD714DD15F64E88DFA10798719` / SHA256 `1374822B…695F21`；六套 **split 120 / engine 779 / mic 87 / rate 56 / render 523 / barge 577 = 2,142 assertions**；Liquid F 专项 15 断言 + 增量预览/播放恢复/收音保留/自然提示/5 轮上下文等专项全过。
+- 真实 FP32 本地模型 50 段合成样本复现 2 处日语误判（驱动中英优先复核）。
+- **待真人验收**：轻声、中英混说、键鼠噪声、自然停顿、真实插话、球体视觉节奏；持续人声/音乐/谐波仍可能被当人声；**边持续打字边短说可能被静默丢弃**（说第二遍即可）；增量预览非原生流式；完成简报仍是文本启发式；实体名称确认依赖模型理解；已有 P2（延时授权词独立修订、post-play guard 高音量噪声专项测试、球体包络为 pre-gain、cooldown 吞极短真话等）保留为后续项。
+- 安装包：`dsh-voice-call-0.3.4.zip` — 691,137 字节；SHA256 `4b786eb34e983d932580be78cf7a9a98cbc04f974f6d43d2e589c2c2585515da`。包内代码：Host 同上；Client 同上；`package.json` version `0.3.4`（MD5 `511B75BE49CDA31C86CE2C8EE11146D2`）。
+
+### English summary — v0.3.4 (2026-12-28)
+Natural task follow-up (proper-noun correction & entity confirmation, natural-language authorization, first-person persona, no duplicate confirmation); brief spoken results that never read URLs/long text/internal markers; keyboard/mouse/noise filtering during listening (silent drop, no false "didn't catch that", healthy mic kept); 8 s repair-cue limiter with natural variation; ASR/decode/render timeouts; no automatic resend on ambiguous network errors with submitted/failed/unknown status; local continuous ASR preview (temporary captions only, final recognition feeds tasks; not native streaming, no cloud preview); Chinese/English-first recheck when local SenseVoice outputs Japanese kana (default on, next call effective; limited retry, no guessing on control/disagreement); playback recovery that buffers and restores the same reply exactly once after a false interruption (no re-dispatch, stale rounds cannot resume); real-time 25 ms playback-envelope-driven orb and Liquid F contour; fixed microphone meter placement; recent 5-turn call context and 15 s incomplete-speech retention (memory only, not executed). Package `dsh-voice-call-0.3.4.zip` (691,137 bytes), SHA256 `4b786eb34e983d932580be78cf7a9a98cbc04f974f6d43d2e589c2c2585515da`. Not yet published to GitHub.
 ## v0.3.3 — 2026-12-27
 
-> 当前版本。安装包：`dsh-voice-call-0.3.3.zip`（624,724 字节）。
+> 历史版本（v0.3.3）。安装包：`dsh-voice-call-0.3.3.zip`（624,724 字节）。
 > SHA256：`add3dadfc90af7f934d467475df30b094d01f77f3db82218d2517544ca7409bf`（同仓库 `dsh-voice-call-0.3.3.zip.sha256`）。
 
 这一版解决真机反馈：**AI 说话时只要在操作其他设备/界面/软件，它就很容易停播**。同时保持“边做别的事边和 AI 说话”的核心体验：默认前后台一致，切换程序不停播、不关闭开口打断。

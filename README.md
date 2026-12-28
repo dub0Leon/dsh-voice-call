@@ -10,13 +10,13 @@
 > **给 DeepSeek Harness 的每个会话，配一位“同一个 Homie”的电话搭档。** 开口说，它先听你说完；需要回应才回应；真正要干活的事，整成一份完整任务再交回主 Agent。
 > **⭐ 如果它让你觉得“像在打电话”，欢迎给本项目点一个 Star；也欢迎把官方链接推荐给朋友。**
 
-**Version / 版本**：`v0.3.3` (2026-12-27) · **Platform**：DSH Desktop（Windows / Electron）`0.3.0-rc.5` · **License**：[Freeware License（免费闭源软件许可协议）](./LICENSE)
+**Version / 版本**：`v0.3.4` (2026-12-28) · **Platform**：DSH Desktop（Windows / Electron）`0.3.0-rc.5` · **License**：[Freeware License（免费闭源软件许可协议）](./LICENSE)
 
 **This repository publishes documentation and the official original package only — no source code is published.** / **本仓库只发布文档与官方原版安装包，不公开源代码。**
 
-**Official download / 官方下载**：[dsh-voice-call-0.3.3.zip](https://github.com/dub0Leon/dsh-voice-call/raw/main/dsh-voice-call-0.3.3.zip) · **SHA256**：[dsh-voice-call-0.3.3.zip.sha256](./dsh-voice-call-0.3.3.zip.sha256) · **Docs**：[INSTALL.md](./INSTALL.md) · [AGENT-SETUP.md](./AGENT-SETUP.md) · [VOICE-CALL-GUIDE.md](./VOICE-CALL-GUIDE.md) · **Changelog**：[CHANGELOG.md](./CHANGELOG.md)
+**Official download / 官方下载**：[dsh-voice-call-0.3.4.zip](https://github.com/dub0Leon/dsh-voice-call/raw/main/dsh-voice-call-0.3.4.zip) · **SHA256**：[dsh-voice-call-0.3.4.zip.sha256](./dsh-voice-call-0.3.4.zip.sha256) · **Docs**：[INSTALL.md](./INSTALL.md) · [AGENT-SETUP.md](./AGENT-SETUP.md) · [VOICE-CALL-GUIDE.md](./VOICE-CALL-GUIDE.md) · **Changelog**：[CHANGELOG.md](./CHANGELOG.md)
 
-**What's new in v0.3.3 / 本次更新**：two-stage barge-in with voice evidence (volume only starts a candidate; duck & resume the same playback), foreground/background behave the same, optional Focus mode, Esc no longer interrupts; v0.3.2 features (listen-first drafts, complete-task handoff `RESOLVED`, strict authorization, text/voice sync, lower latency, optional fp32 ASR) remain — full log in **[CHANGELOG.md](./CHANGELOG.md)**. / 两阶段开口打断（音量只启候选，人声证据才停播；不确定先降压再恢复同一播报）、前后台一致、可选专注模式、取消 Esc 打断；并保留 v0.3.2 全部能力（先听后办、完整任务转交、严格授权、文字/语音同步、更低延迟、可选 fp32 识别）——完整日志见 **[CHANGELOG.md](./CHANGELOG.md)**。
+**What's new in v0.3.4 / 本次更新**：natural task follow-up (proper-noun correction & entity confirmation, natural-language authorization, first-person persona), keyboard/mouse noise filtering during listening (silent drop, no false "didn't catch that"), brief spoken results without reading URLs, continuous local ASR preview (temporary captions only), Chinese/English-first ASR recheck when the local model outputs Japanese kana, playback recovery that never loses or repeats a reply, real-time volume-linked Liquid/I orb, 5-turn call context + 15s incomplete-speech retention — full log in **[CHANGELOG.md](./CHANGELOG.md)**. / 自然任务跟进（专有名词纠错与实体确认、自然语言授权、统一第一人称）、聆听时过滤键鼠噪声（静默丢弃，不再误报“没听清”）、结果简报不念链接、本地增量识别预览（仅临时字幕）、本地模型出现日语假名时的中英优先复核、首音前误打断后的原回复恢复且只播一次、悬浮球/Liquid F 随实时语音联动、最近 5 轮与 15 秒未说完内容保留 —— 完整更新日志见 **[CHANGELOG.md](./CHANGELOG.md)**。
 
 ---
 
@@ -33,13 +33,17 @@ It is not a robotic speech-to-text front end. It turns your main session into **
 - **One complete task, not half a sentence** — while you describe a task, add details, correct yourself ("not A, but A2") or add a constraint, the companion keeps updating **one draft**. Only when you are done and clearly say "go ahead / 开始做吧" does it hand **one complete, self-contained task** (A2 + B + constraints + expected result) to your main Agent. The original words stay verbatim; the organised request is reference for resolving references, never a new instruction.
 - **Safe by design for your real tasks** — interrupting with the Interrupt button, voice barge-in or hanging up only stops playback; **the main task keeps running** (Esc is no longer a shortcut). Stopping a task requires the dedicated **Terminate Task** button, an inline confirmation showing the target, and a Host check of the live call and the real task ID. Stale or repeated requests never cancel a new task.
 
-### What's new in v0.3.3 (highlights)
+### What's new in v0.3.4 (2026-12-28 highlights)
 
-- **Two-stage barge-in**: a louder sound only starts a candidate capture (pre-roll kept); the assistant is interrupted only after lightweight voice evidence (zero-crossing + pitch periodicity, 70–400 Hz, on the echo-cancelled mic signal) confirms real speech for about 0.25–0.28 s. Short clicks, typing, taps and white noise no longer cancel a reply.
-- **Duck, then resume the same playback**: while a candidate is uncertain, playback is briefly lowered (about 45%); if it turns out to be noise, the volume is restored and the same reply continues from the same position — no replay, no restart, no lost sentence.
-- **Foreground and background behave the same**: switching apps or windows does not pause playback and does not disable barge-in. A new optional **Focus mode** (off by default) can ignore voice barge-in while another window has focus; turn it on only if you want it.
-- **Esc retired**: the Escape key no longer interrupts a call. Use the **Interrupt** button; hang-up and the Terminate Task button work as before. (Esc in another app never affected the call.)
-- **Carried from v0.3.2**: listen-first drafts & readback confirmation, complete-task handoff (`RESOLVED`), strict authorization, natural conversation, text/voice sentence sync, lower latency, optional fp32 ASR.
+- **Natural task follow-up**: context correction for Chinese/English proper nouns (e.g. Rocky Lab → Rocket Lab; unfamiliar names are not silently replaced); confirming a name does not trigger a second authorization request for an already-authorized simple search; natural delegations ("你去做吧", "现在就做", "执行现在执行") work without a fixed phrase while negation/pause/discussion/quotes/ambiguity stay blocked; first-person persona; no redundant confirmation after a task is already submitted.
+- **Listening noise filtering**: both loud and quiet listening onsets need acoustic voice evidence; a capture must keep showing voice evidence to continue. Keyboard/mouse clicks, taps and white-noise bursts are dropped silently — no ASR, no round, no "没听清" prompt, no task cancellation; low-volume speech and short replies still work. Empty ASR no longer rebuilds a healthy microphone or blocks listening for seconds; repair prompts start an 8-second limiter from the first cue.
+- **Brief, natural results**: finished tasks are reported briefly (e.g. "搜好了，你看看是不是这个？") with natural variants; full results and links stay in the main chat and are never read aloud. TTS/playback failures keep the real dispatch receipt and never ask you to resend a submitted task.
+- **Continuous recognition preview (local, optional)**: an on-device PCM preview updates temporary captions every ~1.5–3 s and helps endpointing; only the final full recording recognition feeds the companion/task flow. No preview audio is sent to the cloud; stale previews are discarded on stop/switch/hang-up. This is a compatibility layer over an offline model, not native streaming ASR.
+- **Chinese/English-first ASR** (new call setting, **on by default**, next call effective): normal Chinese/English/mixed speech still uses automatic detection. Only when local SenseVoice outputs Japanese kana does the final recognition perform a limited Chinese/English candidate recheck; disagreeing, too-short or execution-control utterances are not guessed or dispatched. Other languages, non-SenseVoice or cloud providers are unchanged.
+- **Playback recovery on false interruption**: a reply interrupted before its first audio is buffered (text, end event, synthesized PCM) and restored exactly once when no valid interruption is confirmed — no permanent loss, no replay loop, no re-submission; genuine instructions still interrupt; hang-up/timeout/stale rounds can never resume old audio.
+- **Real-time orb & Liquid F**: the orb is driven by the actual playback envelope sampled every 25 ms, synchronized with playback clock and speech rate; pauses settle naturally; I/F themes both respond; muting the microphone does not freeze the AI's own animation.
+- **Call context**: the companion keeps the latest 5 turns of the current call (memory only, excludes silent/other-addressee turns, cleared on hang-up/new call) and retains a recognized incomplete self-addressed utterance for 15 s as temporary context — never transferred or executed; the latest real user words remain separate for authorization.
+- **Carried from v0.3.3**: two-stage barge-in with duck/resume, foreground/background parity, optional Focus mode (off by default), Esc retired (use the Interrupt button).
 - Full details, known limitations and checksums: **[CHANGELOG.md](./CHANGELOG.md)**.
 ### Key capabilities
 
@@ -53,7 +57,7 @@ It is not a robotic speech-to-text front end. It turns your main session into **
 
 You need: DSH Desktop (Windows; developed and verified on `0.3.0-rc.5`), with TTS and ASR already enabled in DSH. This plugin ships no models/keys and has no extra npm dependencies; Agent Teams is not required.
 
-1. **Download** the official package: [dsh-voice-call-0.3.3.zip](https://github.com/dub0Leon/dsh-voice-call/raw/main/dsh-voice-call-0.3.3.zip), and optionally verify its SHA256 (`add3dadfc90af7f934d467475df30b094d01f77f3db82218d2517544ca7409bf`).
+1. **Download** the official package: [dsh-voice-call-0.3.4.zip](https://github.com/dub0Leon/dsh-voice-call/raw/main/dsh-voice-call-0.3.4.zip), and optionally verify its SHA256 (`4b786eb34e983d932580be78cf7a9a98cbc04f974f6d43d2e589c2c2585515da`).
 2. **Extract** to `D:\DSH-XI\voice-call\` (recommended; default data paths live there — other directories: edit `cordis.patch.yml` and the `metricsFile` / `settingsFile` / `companionsFile` config as described in the docs).
 3. **Install & enable** in DSH's plugin manager with the extracted directory as the local bundle target (`plugin_manager install_bundle`; a zip cannot be installed directly). Confirm `enabled: true` / `application: applied`, then refresh or restart DSH as prompted. Never reload the Host while a call is active.
 4. **(Recommended) install the skill**: copy `skill\voice-call-ops\` into `%USERPROFILE%\.dsh\skills\voice-call-ops\`.
@@ -94,31 +98,35 @@ More: [INSTALL.md](./INSTALL.md) (shortest install), [AGENT-SETUP.md](./AGENT-SE
 > 给 DeepSeek Harness 的每个会话，配一位“同一个 Homie”的电话搭档。开口说，它先听你说完；需要回应才回应；真正要干活的事，整成一份完整任务再交回主 Agent。
 > ⭐ 如果它让你觉得“像在打电话”，欢迎给本项目点一个 Star；也欢迎把官方链接推荐给朋友。
 
-**当前版本**：`v0.3.3`（2026-12-27）
+**当前版本**：`v0.3.4`（2026-12-28）
 **适用**：DSH Desktop（Windows / Electron）`0.3.0-rc.5`
 **许可**：[Freeware License（免费闭源软件许可协议）](./LICENSE) — 免费下载/安装/使用；个人和企业日常可用；可分享原版安装包；不得未授权修改后再发布、冒充原创、收费转售、商业打包；禁止反编译/逆向/提取专有源代码。
 **本仓库只发布文档与官方原版安装包，不公开源代码。**
 
 ## 📥 下载
 
-- **官方原版安装包**：[dsh-voice-call-0.3.3.zip](https://github.com/dub0Leon/dsh-voice-call/raw/main/dsh-voice-call-0.3.3.zip)（624,724 字节）
-- **SHA256**：`add3dadfc90af7f934d467475df30b094d01f77f3db82218d2517544ca7409bf`（[校验文件](./dsh-voice-call-0.3.3.zip.sha256)）
-- **更新日志**：[CHANGELOG.md](./CHANGELOG.md)（v0.3.3 完整改动、已知限制与校验值）
+- **官方原版安装包**：[dsh-voice-call-0.3.4.zip](https://github.com/dub0Leon/dsh-voice-call/raw/main/dsh-voice-call-0.3.4.zip)（691,137 字节）
+- **SHA256**：`4b786eb34e983d932580be78cf7a9a98cbc04f974f6d43d2e589c2c2585515da`（[校验文件](./dsh-voice-call-0.3.4.zip.sha256)）
+- **更新日志**：[CHANGELOG.md](./CHANGELOG.md)（v0.3.4 完整改动、已知限制与校验值）
 - **安装与部署**：[INSTALL.md](./INSTALL.md) · [AGENT-SETUP.md](./AGENT-SETUP.md)（新设备/新会话完整接入）
 - **使用与运维手册**：[VOICE-CALL-GUIDE.md](./VOICE-CALL-GUIDE.md)
 
 分享请使用上面的**官方下载链接或原版安装包**，谢谢支持正版原版 ⭐
 
-## 🆕 v0.3.3 更新了什么（摘要）
+## 🆕 v0.3.4 更新了什么（摘要）
 
 > 完整更新日志见 **[CHANGELOG.md](./CHANGELOG.md)**。
 
-- **两阶段开口打断**：有声音只是启动“候选收音”（保留前置音频）；要经轻量人声判断（回声抑制后的麦克风信号上的过零率 + 70–400Hz 音高周期性 + 连续人声证据）确认约 0.25–0.28 秒，才正式停播。点击、敲键盘、碰撞、白噪等短促/非周期声不再取消当前回复。
-- **不确定时短暂压低音量，再恢复同一播报**：候选期间播放音量暂降到约 45%；判定为噪声后恢复音量、同一轮从同一位置继续播——不重播、不重启、不丢句。
-- **前后台一致**：切换程序/窗口默认不会暂停播报、不会关闭开口打断。新增可选**专注模式**（默认关）：开启后，其他窗口在前台时忽略语音打断；只作为你主动选择的模式，默认不影响边做别的事边通话。
-- **取消 Esc 打断**：Esc 不再打断通话；请用「打断」按钮；挂断与「终止任务」按钮不变。其它软件里的 Esc 本来就不会影响通话。
-- **延续 v0.3.2**：先听后办与复述确认、完整任务转交（RESOLVED）、严格授权、自然对话、文字/语音逐句同步、更低延迟、可选 fp32 本地识别。
-- 同时包含 v0.3.2 的全部更新（见 [CHANGELOG.md](./CHANGELOG.md) 历史条目）。
+- **自然任务跟进**：中英文专有名词上下文纠错（如 Rocky Lab → Rocket Lab，不擅自替换陌生名称）；已明确授权的简单搜索在确认名称后不再二次要求执行授权；自然语言授权（“你去做吧 / 现在就做 / 执行现在执行 / 你直接去做就好”）无需固定口令，同时保留否定/暂停/讨论/引用/歧义拦截；统一第一人称，已提交后不再说“等你确认”。
+- **聆听噪声过滤**：大小音量起录都要人声证据，且收音过程中持续需要人声证据；键鼠点击、敲击、白噪、键鼠串会被**静默丢弃**——不发起识别、不建轮、不播“没听清”、不取消任务；轻声与短句仍能识别。空识别不再频繁重建健康麦克风或长时间禁收音；重说提示从第一次起 8 秒限频并自然变化。
+- **结果简报自然化**：任务完成默认简短播报（如“搜好了，你看看是不是这个？”）并轮换表达；完整结果和链接留在主会话，不逐字念出；TTS/播放失败保留真实派发回执，不让你重复提交。
+- **连续识别预览（本地、可选）**：本地 PCM 增量预览约每 1.5–3 秒更新临时字幕并辅助断句；**只有最终完整识别才进入小 Agent 对话与任务流程**；不向云端发预览音频；停止/切换/挂断后旧预览失效。它是离线模型的兼容方案，不是原生流式 ASR。
+- **中英优先识别**（通话设置新增，**默认开启**，下次通话生效）：正常中英/混合仍走自动识别；仅当本机 SenseVoice 最终结果出现日语假名时，才有限次复核中文及英文候选；候选不一致、过短或涉及执行控制时不猜测、不派发，必要时请重说。其他语言、非 SenseVoice 或云端服务不增加复核。
+- **插话竞争修复**：首音前被误打断的回复会继续缓冲文字、结束事件和已合成 PCM，确认无有效插话后**恢复原音频且只播一次**；真正新指令仍可打断；挂断/超时/过期轮次不会恢复旧音频；恢复不重新提交任务、不改权限。
+- **悬浮球实时联动 + Liquid F**：每 25ms 采样实际播放 PCM 包络，与播放时钟和语速同步；停顿自然收回；I/F 两种造型都响应；麦克风静音不影响 AI 自身播放动效。
+- **最近 5 轮与短时保留**：当前通话最近 5 轮有效交互（仅内存、排除 silent/旁人、挂断/新通话清空）；已识别但未说完的自指内容短时保留约 15 秒作临时上下文，不转交、不执行；最新真实用户话独立用于授权。
+- **延续 v0.3.3**：两阶段开口打断（候选+人声证据+duck/恢复）、前后台一致、可选专注模式（默认关）、Esc 已取消（用「打断」按钮）。
+- 同时包含 v0.3.3 的全部能力（见 [CHANGELOG.md](./CHANGELOG.md) 历史条目）。
 ## ✨ 这是什么？
 
 DSH Voice Call 是一款给 DeepSeek Harness 桌面端用的拟真语音通话插件：在任意一个 DSH 会话里点一下「语音通话」，输入框上方就会弹出一颗小巧的语音胶囊，你的通话搭档会先开口向你问好；然后——你直接说话就行。
@@ -149,7 +157,7 @@ DSH Voice Call 是一款给 DeepSeek Harness 桌面端用的拟真语音通话�
 - **同一人设 + 零工具**：继承主会话 persona 前缀/后缀；不加载工具；不编造进度。
 - **完整任务交付**：一个任务从被提起、补充、修正到最终授权，会整理成同一份完整请求；可转交约 2000 字完整问题；缺失/悬空先澄清。
 - **待办草稿与确认门禁**：低风险草稿安静窗口自动提交（约 1.2 秒；你一开口就取消并继续听）；高风险/修改已有任务先复述确认；「先聊聊 / 还没说完 / 先不要动」保持草稿不启动。
-- **任务安全**：打断按钮/语音插话/挂断只停播报，不取消任务（v0.3.3 起 Esc 不再打断）；「终止任务」独立按钮二次确认并核对任务身份；断线不取消。
+- **任务安全**：打断按钮/语音插话/挂断只停播报，不取消任务（v0.3.4 起 Esc 不再打断）；「终止任务」独立按钮二次确认并核对任务身份；断线不取消。
 - **更低延迟**：0.8 / 1.0 秒静音收句；推理档自适应；TTS 预热；整句缓冲保证音质。
 - **文字语音同步**：逐句随语音出现；只显示已播出的内容；实时字幕不提前。
 - **SenseVoice 本地识别**：默认可继续用 DSH 自带/本地 SenseVoice；想更准可改 fp32（可选，见 INSTALL）。
@@ -159,7 +167,7 @@ DSH Voice Call 是一款给 DeepSeek Harness 桌面端用的拟真语音通话�
 
 **前置**：DSH Desktop（Windows，验证版本 `0.3.0-rc.5`），且已启用 TTS（文字转语音）与 ASR（语音输入 / speech-to-text）能力。插件不自带模型/Key，无额外 npm 依赖，不需要开启 Agent Teams。
 
-1. **下载原版安装包**：[dsh-voice-call-0.3.3.zip](https://github.com/dub0Leon/dsh-voice-call/raw/main/dsh-voice-call-0.3.3.zip)，建议核对 SHA256（`add3dadfc90af7f934d467475df30b094d01f77f3db82218d2517544ca7409bf`）。
+1. **下载原版安装包**：[dsh-voice-call-0.3.4.zip](https://github.com/dub0Leon/dsh-voice-call/raw/main/dsh-voice-call-0.3.4.zip)，建议核对 SHA256（`4b786eb34e983d932580be78cf7a9a98cbc04f974f6d43d2e589c2c2585515da`）。
 2. **解压**到 `D:\DSH-XI\voice-call\`（建议路径，与默认数据目录一致；换路径请按文档改 `cordis.patch.yml` 与 `metricsFile` / `settingsFile` / `companionsFile`）。
 3. **安装并启用**：在 DSH 插件管理中用本地 bundle 安装该目录（`plugin_manager install_bundle`，不能直接装 zip；或用插件管理界面选择解压目录）→ 确认 `enabled: true` / `application: applied` → 按提示刷新或完整重启 DSH。通话进行中不要重载 Host（会断线）。
 4. **（推荐）安装技能**：把包内 `skill\voice-call-ops\` 复制到 `%USERPROFILE%\.dsh\skills\voice-call-ops\`。之后新会话会自动发现它（含部署/设定/排错入口）。
@@ -181,7 +189,7 @@ DSH Voice Call 是一款给 DeepSeek Harness 桌面端用的拟真语音通话�
 - 独立浏览器 popup 窗口：设置入口只在主窗 dock 的连体齿轮；Electron 主路径正常。
 - 搭档会话历史随使用自然增长；brief 等缓存为内存态（重启丢失）。
 - SenseVoice fp32 为可选配置，安装包不含模型；首次加载更慢、占用内存更大，真实准确率提升因设备/口音/环境而异。
-- **开口打断的边界（诚实说明）**：麦克风只能判断音量与音高周期性，不能识别“是谁在说”。其他软件/设备正在播放的**持续人声、音乐或稳定谐波**仍可能被当成人声证据而打断；这类场景可打开专注模式或关闭「允许开口打断」。耳机/外放阈值、回声路径与 duck 音量仍建议真机复核；短促机械噪声（点击、敲键、碰撞、白噪）已在仿真测试中过滤。
+- **开口打断与噪声边界（诚实说明）**：麦克风只能判断音量与音高/周期性，不能识别“是谁在说”。其他软件/设备正在播放的**持续人声、音乐或稳定谐波**仍可能被当成人声证据而打断；这类场景可打开专注模式或关闭「允许开口打断」。短促点击/敲键/碰撞/白噪/键鼠串已在仿真中过滤（高声学证据仍有限），但**边持续打字边很短地说一句**可能被静默丢弃（说第二遍即可）；真实键鼠声谱与房间回声仍需真机复核。增量预览不是原生流式 ASR；中英优先复核只针对本机 SenseVoice 的日语假名结果，不能保证所有专有名词一次识别正确。
 - **专注模式**依赖窗口焦点状态（`document.hasFocus()`），不同浏览器/桌面环境可能有差异；默认关闭——前后台行为一致。
 - 本项目为个人维护的免费软件，按“现状”提供；可能存在未发现的 bug，重要数据请先备份并在关键任务中自行核对结果。
 
@@ -196,15 +204,15 @@ DSH Voice Call 是一款给 DeepSeek Harness 桌面端用的拟真语音通话�
 
 ---
 
-**版本** `v0.3.3` · 2026-12-27 · 版权人 **dub0Leon** · 官方仓库：https://github.com/dub0Leon/dsh-voice-call
+**版本** `v0.3.4` · 2026-12-28 · 版权人 **dub0Leon** · 官方仓库：https://github.com/dub0Leon/dsh-voice-call
 
 <details>
-<summary>技术校验值（v0.3.3 安装包内的代码快照）</summary>
+<summary>技术校验值（v0.3.4 安装包内的代码快照）</summary>
 
-- 安装包：`dsh-voice-call-0.3.3.zip`（624,724 字节；SHA256 见同仓库 `dsh-voice-call-0.3.3.zip.sha256`）
+- 安装包：`dsh-voice-call-0.3.4.zip`（691,137 字节；SHA256 见同仓库 `dsh-voice-call-0.3.4.zip.sha256`）
 - `index.js`：474,104 字节 / MD5 `B1C36C47C748C21941F913CD070D3C6A`
 - `client.js`：458,238 字节 / MD5 `044E2840E7159643B2E989020304FE3D`
-- `package.json`：version `0.3.3`
+- `package.json`：version `0.3.4`
 - 完整更新日志：[CHANGELOG.md](./CHANGELOG.md)
 
 </details>
